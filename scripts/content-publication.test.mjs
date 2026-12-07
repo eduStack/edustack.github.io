@@ -24,6 +24,7 @@ function validateFixture(t, edit) {
   const data = Object.fromEntries([...collections, 'sources'].map((name) => [name, yaml.load(readFileSync(join(project, `src/data/${name}.yaml`), 'utf8'))]));
   edit(data);
   mkdirSync(join(root, 'src/data'), { recursive: true });
+  cpSync(join(project, 'src/data/recent-papers.json'), join(root, 'src/data/recent-papers.json'));
   for (const [name, items] of Object.entries(data)) writeFileSync(join(root, `src/data/${name}.yaml`), yaml.dump(items));
   return spawnSync(process.execPath, [validatorPath], { encoding: 'utf8' });
 }

@@ -20,6 +20,30 @@ for (const name of ['resources', 'stages', 'stage-home', 'topics', 'tips', 'tool
   collections[name] = publishedItems(items);
 }
 const { resources, stages, topics, tips, tools, educators, activities } = collections;
+const recentPapers = JSON.parse(readFileSync(new URL('../src/data/recent-papers.json', import.meta.url), 'utf8'));
+const paperFields = ['pmid', 'doi', 'title', 'authors', 'journal', 'published', 'dateBasis', 'topic'];
+const pmids = new Set();
+const dois = new Set(resources.map((resource) => resource.doi?.toLowerCase()).filter(Boolean));
+const hasText = (value) => typeof value === 'string' && Boolean(value.trim());
+if (!Array.isArray(recentPapers)) errors.push('recent papers: expected an array');
+else for (const paper of recentPapers) {
+  if (!paper || Object.keys(paper).length !== paperFields.length || paperFields.some((key) => !Object.hasOwn(paper, key))) {
+    errors.push('recent papers: expected only the public bibliographic fields');
+    continue;
+  }
+  const p = `recent paper ${paper.pmid}`;
+  if (typeof paper.pmid !== 'string' || !/^[1-9]\d*$/.test(paper.pmid) || pmids.has(paper.pmid)) errors.push(`${p}: invalid or duplicate PMID`);
+  if (typeof paper.doi !== 'string' || !/^10\.\d{4,}\/[-._;()/a-z0-9]+$/.test(paper.doi) || dois.has(paper.doi)) errors.push(`${p}: invalid or duplicate DOI`);
+  pmids.add(paper.pmid);
+  dois.add(paper.doi);
+  if (!hasText(paper.title) || !hasText(paper.journal) || !Array.isArray(paper.authors) || !paper.authors.length || !paper.authors.every(hasText)) errors.push(`${p}: incomplete bibliography`);
+  if (!['online', 'issue'].includes(paper.dateBasis) || !['interactive-reading', 'everyday-task-support'].includes(paper.topic)) errors.push(`${p}: unknown date basis or topic`);
+  if (typeof paper.published !== 'string' || !/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(paper.published)) errors.push(`${p}: invalid publication date`);
+  else {
+    const normalized = [paper.published, '01', '01'].join('-').slice(0, 10);
+    if (!Number.isFinite(Date.parse(normalized)) || new Date(normalized).toISOString().slice(0, 10) !== normalized) errors.push(`${p}: invalid publication date`);
+  }
+}
 const sources = load('sources.yaml');
 const ids = new Set();
 const L = (o, path) => { if (!o || typeof o.en !== 'string' || typeof o.zh !== 'string' || !o.en || !o.zh) errors.push(`${path}: needs both en and zh text`); };

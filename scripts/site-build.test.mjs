@@ -67,6 +67,20 @@ test('generated current-site links, anchors and local assets resolve; external l
   assert.deepEqual(problems, []);
 });
 
+test('bilingual paper indexes expose the verified snapshot outside the library search index', () => {
+  const papers = JSON.parse(readFileSync(path.join(project, 'src/data/recent-papers.json'), 'utf8'));
+  const pmids = papers.map((paper) => paper.pmid);
+  for (const language of ['', 'zh']) {
+    const prefix = language ? '/zh' : '';
+    const library = readFileSync(path.join(output, language, 'library/index.html'), 'utf8');
+    const page = readFileSync(path.join(output, language, 'library/recent-papers/index.html'), 'utf8');
+    assert.ok(library.includes(`href="${prefix}/library/recent-papers/"`));
+    assert.match(page, language ? /研究内容待审阅/ : /Study findings await review/);
+    assert.deepEqual([...page.matchAll(/data-paper="(\d+)"/g)].map((match) => match[1]), pmids);
+    assert.ok(!readIndex(output, language).some((entry) => papers.some((paper) => paper.title === entry.title.en)));
+  }
+});
+
 test('built PWA includes the new tool routes with a consistent version and excludes the reference snapshot', () => {
   const worker = readFileSync(path.join(output, 'sw.js'), 'utf8');
   const config = JSON.parse(worker.match(/const CONFIG = (\{[^\n]+\});/)[1]);

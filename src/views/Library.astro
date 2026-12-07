@@ -23,6 +23,7 @@ const publicIndex = JSON.stringify(entries).replace(/</g, '\\u003c');
   </header>
   <nav class="browse-links" aria-label={zh ? '分类浏览' : 'Browse collections'}>
     <span class="muted">{zh ? '也可以直接浏览：' : 'Or browse:'}</span>
+    <a href={href(lang, 'library/recent-papers')}>{zh ? '近期论文索引' : 'Recent paper index'}</a>
     <a href={href(lang, 'activities')}>{zh ? '活动' : 'Activities'}</a><a href={href(lang, 'ages')}>{s.nav.stages}</a><a href={href(lang, 'tools')}>{s.nav.tools}</a><a href={href(lang, 'educators')}>{s.nav.educators}</a><a href={href(lang, 'topics')}>{s.nav.topics}</a>
   </nav>
   <noscript><p class="callout">{zh ? '开启 JavaScript 可搜索和筛选。下方仍可浏览全部已发布条目，或使用上方分类入口。' : 'Enable JavaScript to search and filter. You can still browse all published entries below or use the collection links above.'}</p></noscript>

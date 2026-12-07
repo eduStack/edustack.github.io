@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import { href, t } from '../i18n/ui';
+import type { Lang } from '../i18n/languages';
+import papers from '../data/recent-papers.json';
+
+const { lang } = Astro.props as { lang: Lang };
+const zh = lang === 'zh';
+const title = zh ? '近期论文索引' : 'Recent paper index';
+const topics = {
+  'interactive-reading': zh ? '亲子互动共读' : 'Interactive shared reading',
+  'everyday-task-support': zh ? '日常任务中的成人支持' : 'Adult support with everyday tasks',
+};
+---
+<Base lang={lang} title={title} active="library" showProfileContext={false}>
+  <main id="main" tabindex="-1" class="wrap section paper-index">
+    <header>
+      <a href={href(lang, 'library')}>{t(lang).nav.library}</a>
+      <h1 class="h-serif">{title}</h1>
+      <p>{zh ? '浏览近期收录的论文书目。题名、期刊和发表日期已核对，研究内容待审阅。标签表示论文从哪个主题的检索中找到。' : 'Browse recently indexed papers. Titles, journals and publication dates have been checked. Study findings await review. Topic labels reflect the searches that found each paper.'}</p>
+    </header>
+    {papers.length ? (
+      <ul class="stack paper-list">
+        {papers.map((paper) => (
+          <li class="card paper" data-paper={paper.pmid}>
+            <span class="muted paper-meta">{topics[paper.topic as keyof typeof topics]}</span>
+            <h2 class="h-serif">{paper.title}</h2>
+            <p>{paper.authors.join(', ')}</p>
+            <p class="muted paper-meta">{paper.journal} · {paper.dateBasis === 'online' ? (zh ? '首次在线' : 'First published online') : (zh ? '卷期日期' : 'Issue date')} <time datetime={paper.published}>{paper.published}</time></p>
+            <div class="row">
+              <a href={`https://pubmed.ncbi.nlm.nih.gov/${paper.pmid}/`} target="_blank" rel="noopener noreferrer" aria-describedby="pwa-external-note">PubMed ↗</a>
+              <a href={`https://doi.org/${paper.doi.split('/').map(encodeURIComponent).join('/')}`} target="_blank" rel="noopener noreferrer" aria-describedby="pwa-external-note">{zh ? '原文入口（DOI）' : 'Publisher (DOI)'} ↗</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : <p class="callout">{zh ? '目前没有通过书目核验的近期论文。' : 'There are no recent papers with verified bibliographic details yet.'}</p>}
+  </main>
+</Base>
+
+<style>
+  .paper-index { max-width: 54rem; }
+  header { margin-block-end: 2rem; }
+  header p { max-width: 64ch; }
+  .paper-list { margin: 0; padding: 0; list-style: none; }
+  .paper { display: grid; gap: .55rem; overflow-wrap: anywhere; }
+  .paper h2 { font-size: var(--type-subsection, 1.25rem); }
+  .paper h2, .paper p { margin: 0; }
+  .paper-meta { font-size: var(--type-note); }
+</style>
