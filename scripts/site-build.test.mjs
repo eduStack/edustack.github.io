@@ -69,14 +69,18 @@ test('generated current-site links, anchors and local assets resolve; external l
 
 test('bilingual paper indexes expose the verified snapshot outside the library search index', () => {
   const papers = JSON.parse(readFileSync(path.join(project, 'src/data/recent-papers.json'), 'utf8'));
+  const notes = JSON.parse(readFileSync(path.join(project, 'src/data/recent-paper-notes.json'), 'utf8'));
   const pmids = papers.map((paper) => paper.pmid);
   for (const language of ['', 'zh']) {
     const prefix = language ? '/zh' : '';
     const library = readFileSync(path.join(output, language, 'library/index.html'), 'utf8');
     const page = readFileSync(path.join(output, language, 'library/recent-papers/index.html'), 'utf8');
     assert.ok(library.includes(`href="${prefix}/library/recent-papers/"`));
-    assert.match(page, language ? /研究内容待审阅/ : /Study findings await review/);
+    assert.match(page, language ? /摘要和导读由本站撰写/ : /eduStack writes the summaries and reading guides/);
     assert.deepEqual([...page.matchAll(/data-paper="(\d+)"/g)].map((match) => match[1]), pmids);
+    assert.deepEqual([...page.matchAll(/data-reading-note="(abstract|paper)"/g)].map((match) => match[1]),
+      papers.flatMap((paper) => notes[paper.pmid] ? [notes[paper.pmid].basis] : []));
+    assert.match(page, language ? /参考范围：公开摘要，尚未核读全文/ : /Source consulted: public abstract/);
     assert.ok(!readIndex(output, language).some((entry) => papers.some((paper) => paper.title === entry.title.en)));
   }
 });
